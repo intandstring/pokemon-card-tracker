@@ -17,7 +17,7 @@ be tuned against reality instead of vibes.
 | 1 | Scaffold, card catalog sync, search | ✅ Done |
 | 2 | Collection CRUD, portfolio value | ✅ Done |
 | 3 | Daily price snapshots, history charts | ✅ Done |
-| 4 | Signal engine, opportunity board | Planned |
+| 4 | Signal engine, opportunity board | ✅ Done |
 | 5 | Backtesting, alerts | Planned |
 
 ## Getting started
@@ -108,6 +108,40 @@ to expand them into "prices on those days" — but a 7-day average is not the pr
 ago, and inventing points would poison every trend the engine later reads. History
 starts the day you start capturing. The charts say how many days they actually have, and
 say plainly when that's too few to mean anything.
+
+## Worth a look
+
+The opportunity board scores every tracked printing on six dimensions and ranks them.
+Each card shows its full breakdown — read the components, not the number.
+
+| Component | Weight | What it asks |
+| --- | --- | --- |
+| Discount from peak | 25% | How far below its own recent high is it? |
+| Momentum | 25% | Has the decline turned? |
+| Set relative strength | 15% | Is it falling alone, or with its whole set? |
+| Supply cycle | 15% | Is the set out of print yet? |
+| Liquidity | 10% | Can the quoted price be trusted at all? |
+| Scarcity | 10% | How scarce was it when printed? |
+
+Weights live in the `signal_weight` table — tuning them is an `UPDATE`, not a deploy.
+They are currently informed guesses; Phase 5 grades past calls so they can be tuned
+against what actually happened.
+
+**What the board will not do:**
+
+- **It never says "buy".** It describes what the numbers show and stops there.
+- **A component that can't be computed says so** rather than scoring zero. Missing
+  evidence lowers the *confidence* badge, never the score — "we don't know yet" and
+  "we looked and it's bad" are different claims.
+- **It abstains on implausible data.** Cardmarket's rolling averages are the only real
+  signal available on day one, but on thin cards they're noise — a 31¢ card reporting a
+  7-day average five times its 30-day. Outside a 0.5x–2.0x band the momentum component
+  stands down.
+
+Expect the board to be thin at first. Until roughly three weeks of nightly captures
+accumulate, only the structural components (supply cycle, scarcity, liquidity) and
+Cardmarket-derived momentum can fire, and everything is marked **low confidence** for
+exactly that reason.
 
 ## Where the data comes from
 

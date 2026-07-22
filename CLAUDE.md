@@ -104,6 +104,47 @@ bundle as static resources.
   `overflow-x-auto`. Grid and flex items default to `min-width: auto`, so without both
   the table widens the page instead of scrolling inside itself.
 
+## The signal engine — read before touching it
+
+The rules below are not stylistic. Each one exists because breaking it produced a board
+that looked confident and was wrong.
+
+- **"Not computable" is not zero.** A component that cannot be computed returns
+  `ComponentScore.notComputable()` and is *excluded* from the weighted average, which is
+  then renormalised. Missing evidence lowers **confidence**, never the score. Scoring
+  absent data as 0 makes every young card look terrible; scoring it 50 makes it look
+  averagely promising. Both are lies.
+- **Window statistics must be earned.** `MetricsService` gates every aggregate on a
+  minimum number of distinct days (`MIN_DAYS_SHORT/MEDIUM/LONG`). Without that gate, day
+  one gives each card a 180-day "peak" equal to today's price, so the discount component
+  reports a decisive "0% off its high" and momentum a decisive "flat" — three components
+  firing with authority off a single row.
+- **Distrust Cardmarket's rolling averages in the tail.** They are a genuine day-one
+  signal, but on thin cards they are noise: a 31-cent Buizel reports a 7-day average five
+  times its 30-day. `MomentumScorer` abstains outside a 0.5x–2.0x band (the catalogue's
+  own p99 is 2.12). Our own moving averages get no such treatment — those are
+  measurements we took.
+- **Every component scores in the same direction** (higher = more interesting), including
+  the risk ones: `liquidity` scores *high* for a tight market rather than scoring high for
+  danger and being subtracted. No sign-flips to get wrong.
+- **Weights live in `signal_weight`, not in code.** Tuning is an `UPDATE`.
+- **Adding a component is one class plus one row.** `SignalScorer` iterates whatever
+  `SignalComponent` beans exist; it never names them.
+- **Scorers are unit-tested against synthetic series** with known shapes — a steady
+  decline, a V-shaped reversal, a collapse, a flat noisy line. Real market data cannot
+  check this logic for months. `SignalInputs` is the test builder.
+- **The UI never says "buy".** The board is "Worth a look", every card shows its component
+  breakdown, uncomputed components render as an explanation rather than an empty bar, and
+  the confidence badge is prominent.
+
+## Optional filters in native SQL need explicit casts
+
+Postgres cannot infer a type for a bare null bind parameter. `:setId is null` fails with
+"could not determine data type" the moment the filter is omitted — which is the default
+request. Write `cast(:setId as text) is null`. The JPQL equivalent of this trap bit the
+card search (`lower(:name)` → "function lower(bytea) does not exist"), which is why that
+query uses an empty-string sentinel instead.
+
 ## Charts
 
 - **Never fabricate history.** Cardmarket's `avg7`/`avg30` are averages, not the price on

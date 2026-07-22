@@ -30,9 +30,9 @@ public class PriceSnapshotService {
 
     /**
      * Everything priced at or above this, in the source's own currency, plus every card
-     * actually owned regardless of price. Bulk commons would otherwise dominate the
+     * owned or watched regardless of price. Bulk commons would otherwise dominate the
      * table forever while never being worth a trend signal — but a 20-cent card in your
-     * binder is still worth tracking, which is why ownership overrides the floor.
+     * binder, or one you have explicitly asked to watch, is still worth tracking.
      */
     private final BigDecimal priceFloor;
 
@@ -62,6 +62,10 @@ public class PriceSnapshotService {
                 from card_price cp
                 where coalesce(cp.market, cp.mid, cp.trend) >= :priceFloor
                    or exists (select 1 from holding h where h.card_id = cp.card_id)
+                   -- Watching a card is an explicit request to track it, so it beats the
+                   -- price floor too. Otherwise adding a cheap card to the watchlist
+                   -- would build no history for exactly the card you asked about.
+                   or exists (select 1 from watchlist_item w where w.card_id = cp.card_id)
                 on conflict (card_id, printing_code, source_code, captured_on) do update set
                     low = excluded.low,
                     mid = excluded.mid,

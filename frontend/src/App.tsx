@@ -3,10 +3,14 @@ import clsx from 'clsx'
 import CardSearchPage from './pages/CardSearchPage'
 import CardDetailPage from './pages/CardDetailPage'
 import CollectionPage from './pages/CollectionPage'
+import OpportunitiesPage from './pages/OpportunitiesPage'
+import WatchlistPage from './pages/WatchlistPage'
 import SyncStatusBadge from './components/SyncStatusBadge'
 
 const NAV = [
   { to: '/collection', label: 'Collection' },
+  { to: '/opportunities', label: 'Worth a look' },
+  { to: '/watchlist', label: 'Watchlist' },
   { to: '/cards', label: 'Cards' },
 ]
 
@@ -46,6 +50,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/collection" replace />} />
           <Route path="/collection" element={<CollectionPage />} />
+          <Route path="/opportunities" element={<OpportunitiesPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
           <Route path="/cards" element={<CardSearchPage />} />
           <Route path="/cards/:id" element={<CardDetailPage />} />
           <Route path="*" element={<p className="text-muted">Nothing here.</p>} />

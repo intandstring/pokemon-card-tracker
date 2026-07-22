@@ -1,6 +1,7 @@
 package com.pokedex.pricing;
 
 import com.pokedex.catalog.sync.CatalogSyncService;
+import com.pokedex.signals.MetricsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,13 +24,16 @@ public class PriceSnapshotJob {
 
     private final CatalogSyncService catalogSync;
     private final PriceSnapshotService snapshots;
+    private final MetricsService metrics;
     private final boolean enabled;
 
     public PriceSnapshotJob(CatalogSyncService catalogSync,
                             PriceSnapshotService snapshots,
+                            MetricsService metrics,
                             @Value("${pricing.snapshot.enabled:true}") boolean enabled) {
         this.catalogSync = catalogSync;
         this.snapshots = snapshots;
+        this.metrics = metrics;
         this.enabled = enabled;
     }
 
@@ -55,6 +59,17 @@ public class PriceSnapshotJob {
         } catch (RuntimeException e) {
             log.error("Price refresh failed before the {} snapshot; capturing current prices anyway", today, e);
         }
-        return snapshots.captureAll(today);
+        int rows = snapshots.captureAll(today);
+
+        // Metrics are derived from the history that was just extended, so they must be
+        // recomputed after it — never before, or the board would spend all day showing
+        // scores computed from a series missing its newest point.
+        try {
+            metrics.recompute();
+        } catch (RuntimeException e) {
+            log.error("Metrics recompute failed after the {} snapshot; the board will show "
+                    + "yesterday's scores until the next run", today, e);
+        }
+        return rows;
     }
 }

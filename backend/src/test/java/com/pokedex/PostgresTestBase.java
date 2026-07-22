@@ -48,6 +48,6 @@ public abstract class PostgresTestBase {
      */
     @BeforeEach
     void resetDomainTables() {
-        jdbc.execute("truncate table holding, price_snapshot, portfolio_snapshot, card_price, card, card_set restart identity cascade");
+        jdbc.execute("truncate table holding, watchlist_item, card_metrics, price_snapshot, portfolio_snapshot, card_price, card, card_set restart identity cascade");
     }
 }
