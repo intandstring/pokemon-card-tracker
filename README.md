@@ -16,7 +16,7 @@ be tuned against reality instead of vibes.
 | --- | --- | --- |
 | 1 | Scaffold, card catalog sync, search | ✅ Done |
 | 2 | Collection CRUD, portfolio value | ✅ Done |
-| 3 | Daily price snapshots, history charts | Planned |
+| 3 | Daily price snapshots, history charts | ✅ Done |
 | 4 | Signal engine, opportunity board | Planned |
 | 5 | Backtesting, alerts | Planned |
 
@@ -80,6 +80,34 @@ Two deliberate refusals to guess:
   toward what the collection is worth but not toward profit. Comparing a full market
   value against a partial cost basis would inflate your gains — so the summary reports
   the comparable subset explicitly.
+
+## Price history
+
+A job runs nightly at 02:00: it refreshes prices from upstream, then records the day
+into an append-only table. Re-running it overwrites that day rather than duplicating
+it, so a retry or a manual trigger is always safe.
+
+Tracked cards are those priced at **$1 or above**, plus **everything you own** whatever
+it's worth. That floor is `pricing.snapshot.price-floor` — lowering it tracks more bulk
+and costs proportionally more disk.
+
+Sizing from the first real capture: **~33,000 rows and ~12 MB per day**, so roughly
+**4.4 GB per year**. That's fine for a local Postgres, but it's the reason the floor
+exists — without it, bulk commons nobody will ever trade would dominate the table
+forever.
+
+You can capture on demand from the API, which records today from prices already stored
+without re-crawling upstream:
+
+```bash
+curl -X POST http://localhost:8080/api/portfolio/snapshot
+```
+
+**No synthetic backfill.** Cardmarket ships `avg1`/`avg7`/`avg30` and it would be easy
+to expand them into "prices on those days" — but a 7-day average is not the price 7 days
+ago, and inventing points would poison every trend the engine later reads. History
+starts the day you start capturing. The charts say how many days they actually have, and
+say plainly when that's too few to mean anything.
 
 ## Where the data comes from
 

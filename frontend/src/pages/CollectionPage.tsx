@@ -5,6 +5,7 @@ import { useCollection, useDeleteHolding } from '../api/collection'
 import { useCard } from '../api/catalog'
 import type { HoldingDto, PortfolioSummaryDto } from '../api/types/collection'
 import AddHoldingDialog from '../components/AddHoldingDialog'
+import { PortfolioValueChart } from '../components/charts'
 import Spinner from '../components/Spinner'
 import { money, percent, shortDate } from '../lib/format'
 
@@ -46,6 +47,8 @@ export default function CollectionPage() {
   return (
     <div className="flex flex-col gap-5">
       <PortfolioSummary summary={data.summary} />
+
+      <PortfolioValueChart />
 
       {/*
         min-w-0 stops the table's intrinsic width from widening the flex column, and the

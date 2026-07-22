@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useCard } from '../api/catalog'
 import type { PriceDto } from '../api/types/catalog'
 import AddHoldingDialog from '../components/AddHoldingDialog'
+import { PriceHistoryChart } from '../components/charts'
 import Spinner from '../components/Spinner'
 import { money, monthYear, shortDate } from '../lib/format'
 
@@ -68,6 +69,8 @@ export default function CardDetailPage() {
               Add to collection
             </button>
           </div>
+
+          <PriceHistoryChart cardId={card.id} />
 
           {card.prices.length === 0 ? (
             <p className="rounded-lg border border-edge bg-raised p-4 text-sm text-muted">

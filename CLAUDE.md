@@ -103,6 +103,25 @@ bundle as static resources.
 - Layout: any table needs `min-w-0` on its flex/grid parent plus an inner
   `overflow-x-auto`. Grid and flex items default to `min-width: auto`, so without both
   the table widens the page instead of scrolling inside itself.
+
+## Charts
+
+- **Never fabricate history.** Cardmarket's `avg7`/`avg30` are averages, not the price on
+  a given past day; expanding them into daily points would fake the exact data the signal
+  engine exists to read. `price_snapshot` contains observations only.
+- Colours come from `frontend/src/components/charts/chartTheme.ts` — a fixed categorical
+  order assigned by index and **never cycled**, so a printing keeps its colour as other
+  series come and go. The four slots were validated against this app's chart surface
+  (`#1a1d24`): lightness band, chroma floor, ≥3:1 contrast, and worst adjacent pair
+  ΔE 8.4 under protanopia / 19.8 normal vision. Re-run the validator before changing them.
+- Series colours are distinct from `gain`/`loss`, which mean direction of money. A series
+  must never borrow them.
+- `isAnimationActive={false}` on every mark. When the browser throttles rAF (background
+  tab, reduced motion) a draw-on animation freezes part-drawn and the chart reads as empty.
+- Charts are lazily imported via `components/charts/index.tsx`. Recharts is larger than
+  the rest of the app combined; behind that boundary it is a separate chunk.
+- One shared y-axis, always. Two scales let any two shapes be posed into whatever
+  relationship the eye wants to see.
 - Commit at the end of each phase with the message `Phase N: <summary>`.
 
 ## The signal engine (Phase 4) — read before touching it
