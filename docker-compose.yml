@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pokemon-tracker-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pokemon_tracker}
+      POSTGRES_USER: ${DB_USER:-pokemon}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-pokemon}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      # External volume: `docker compose down -v` cannot touch it. Losing the price
+      # history would mean starting the trend engine from zero again, so the only way
+      # to destroy it is deliberate: `docker volume rm pokemon-tracker-pgdata`.
+      - pokemon-tracker-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-pokemon} -d ${DB_NAME:-pokemon_tracker}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: pokemon-tracker-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-pokemon_tracker}
+      DB_USER: ${DB_USER:-pokemon}
+      DB_PASSWORD: ${DB_PASSWORD:-pokemon}
+      POKEMONTCG_API_KEY: ${POKEMONTCG_API_KEY:-}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pokemon-tracker-pgdata:
+    external: true

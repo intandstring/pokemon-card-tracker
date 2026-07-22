@@ -1,0 +1,88 @@
+# CardLedger
+
+A Pokémon TCG collection tracker that does two things a spreadsheet can't:
+
+1. **Values what you own** — current market value, cost basis, and how both move over time.
+2. **Surfaces cards worth a second look** — ones that are cheap now and showing early signs
+   of turning, scored transparently rather than pronounced upon.
+
+Nothing here predicts the future. What it does is keep an honest price history, compute
+visible signals from it, and — from Phase 5 — grade its own past calls so the scoring can
+be tuned against reality instead of vibes.
+
+## Status
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| 1 | Scaffold, card catalog sync, search | ✅ Done |
+| 2 | Collection CRUD, portfolio value | Planned |
+| 3 | Daily price snapshots, history charts | Planned |
+| 4 | Signal engine, opportunity board | Planned |
+| 5 | Backtesting, alerts | Planned |
+
+## Getting started
+
+You need Docker, JDK 21+, and Node 22+.
+
+```bash
+cp .env.example .env          # then edit it
+docker volume create pokemon-tracker-pgdata
+docker compose up -d postgres
+```
+
+Then, in two terminals:
+
+```bash
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+```
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+The dev server runs on **5174**, not Vite's default 5173, so it doesn't collide with
+other projects.
+
+Open http://localhost:5174 and click **Sync catalog** in the header. That pulls ~20,500
+cards across 174 sets from pokemontcg.io and takes 10–15 minutes; it only needs doing
+once, and a weekly job keeps it fresh afterwards. If some pages fail, the header says so
+— click **Refresh** again and the gaps fill in.
+
+For the whole stack in containers:
+
+```bash
+docker compose up --build
+```
+
+### Get an API key
+
+Optional but recommended: a free key from [dev.pokemontcg.io](https://dev.pokemontcg.io/)
+raises the request budget from ~1,000/day to ~20,000 and makes the catalog sync markedly
+more reliable. Put it in `.env` as `POKEMONTCG_API_KEY`. Without one, the API
+intermittently answers 500 mid-crawl — the sync survives this by skipping and reporting
+the affected pages, and re-running fills the gaps, but it's friction you can avoid.
+
+## Where the data comes from
+
+[pokemontcg.io](https://pokemontcg.io) — free, no key required, covering card metadata
+plus prices from two marketplaces:
+
+- **TCGplayer** (USD), priced per printing variant. This is what the collection is valued
+  at, since a 1st-edition holo and its unlimited reprint are genuinely different cards.
+- **Cardmarket** (EUR), one price block per card, but carrying `avg1`/`avg7`/`avg30`
+  rolling averages. Those are the reason this source is worth ingesting: they give the
+  momentum signal real input from day one, before any local history has accumulated.
+
+Prices update daily upstream. From Phase 3 the app snapshots them into an append-only
+table, which is how the long-range charts and backtesting get built.
+
+**What this data cannot tell you:** there is no sales volume and no graded (PSA/BGS)
+pricing, and it's one observation per day. The signal engine is built to flag thin,
+illiquid cards rather than rank them, precisely because a "price" with no volume behind
+it is a number, not a market.
+
+## Documentation
+
+- [CLAUDE.md](CLAUDE.md) — architecture, conventions, and the hard-won rules about
+  handling upstream data
+- [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) — phase-by-phase plan
