@@ -1,12 +1,15 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCard } from '../api/catalog'
 import type { PriceDto } from '../api/types/catalog'
+import AddHoldingDialog from '../components/AddHoldingDialog'
 import Spinner from '../components/Spinner'
 import { money, monthYear, shortDate } from '../lib/format'
 
 export default function CardDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { data: card, isLoading, isError, error } = useCard(id)
+  const [adding, setAdding] = useState(false)
 
   if (isLoading) return <Spinner />
   if (isError) {
@@ -56,6 +59,14 @@ export default function CardDetailPage() {
               {card.set.releaseDate && ` · ${monthYear(card.set.releaseDate)}`}
             </p>
             {card.artist && <p className="mt-1 text-xs text-faint">Illustrated by {card.artist}</p>}
+
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="mt-3 rounded-md bg-accent px-3.5 py-1.5 text-sm font-medium text-surface transition-opacity hover:opacity-90"
+            >
+              Add to collection
+            </button>
           </div>
 
           {card.prices.length === 0 ? (
@@ -70,6 +81,8 @@ export default function CardDetailPage() {
           )}
         </div>
       </div>
+
+      {adding && <AddHoldingDialog card={card} onClose={() => setAdding(false)} />}
     </div>
   )
 }

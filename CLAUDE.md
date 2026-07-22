@@ -88,8 +88,21 @@ bundle as static resources.
 - DTOs only at the API boundary; JPA entities are never serialized directly.
 - Spring profiles: `local` (Vite dev server + proxy, scheduled syncs off), `docker`, `test`.
 - Money is `BigDecimal` end to end. Compare with `isEqualByComparingTo`, never `equals`.
-- A missing price renders as an em dash, never `$0.00` — "no listings" and "worthless"
-  are different facts about a card.
+- A missing price renders as an em dash or "Unpriced", never `$0.00` — "no listings" and
+  "worthless" are different facts about a card. The same rule governs `acquired_price`:
+  null means "no purchase price recorded" (a pack pull, a trade), and storing 0 there
+  would report the card's whole value as profit.
+- **Never mix a partial figure with a total one.** Portfolio gain is computed only across
+  holdings that have *both* a cost basis and a market price, and `comparableMarketValue`
+  is reported alongside so the UI can say what was excluded. Subtracting a partial cost
+  basis from a full market value silently inflates gains, which is the kind of wrong
+  number a collector would believe.
+- **Tests reset the database in `PostgresTestBase`, not per class.** Per-class
+  `deleteAll()` is order-dependent: a collection test leaving a holding behind made a
+  catalog test's cleanup fail on a foreign key it knew nothing about.
+- Layout: any table needs `min-w-0` on its flex/grid parent plus an inner
+  `overflow-x-auto`. Grid and flex items default to `min-width: auto`, so without both
+  the table widens the page instead of scrolling inside itself.
 - Commit at the end of each phase with the message `Phase N: <summary>`.
 
 ## The signal engine (Phase 4) — read before touching it

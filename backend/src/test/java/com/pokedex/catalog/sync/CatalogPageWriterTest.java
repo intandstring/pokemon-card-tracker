@@ -10,7 +10,6 @@ import com.pokedex.catalog.sync.dto.PokemonTcgResponses.CardPayload;
 import com.pokedex.catalog.sync.dto.PokemonTcgResponses.SetPayload;
 import com.pokedex.core.lookup.PriceSource;
 import com.pokedex.core.lookup.PrintingTypeRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -38,13 +37,6 @@ class CatalogPageWriterTest extends PostgresTestBase {
     CardPriceRepository prices;
     @Autowired
     PrintingTypeRepository printingTypes;
-
-    @BeforeEach
-    void clean() {
-        prices.deleteAll();
-        cards.deleteAll();
-        sets.deleteAll();
-    }
 
     private static SetPayload setPayload(String id) {
         return new SetPayload(id, "Gym Challenge", "Gym", 132, 132, "2000/10/16",

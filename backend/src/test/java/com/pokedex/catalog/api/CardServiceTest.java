@@ -32,10 +32,6 @@ class CardServiceTest extends PostgresTestBase {
 
     @BeforeEach
     void seed() {
-        prices.deleteAll();
-        cards.deleteAll();
-        sets.deleteAll();
-
         writer.writeSets(List.of(
                 new SetPayload("base1", "Base", "Base", 102, 102, "1999/01/09", null),
                 new SetPayload("gym2", "Gym Challenge", "Gym", 132, 132, "2000/10/16", null)));

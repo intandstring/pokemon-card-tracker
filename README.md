@@ -15,7 +15,7 @@ be tuned against reality instead of vibes.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 1 | Scaffold, card catalog sync, search | ✅ Done |
-| 2 | Collection CRUD, portfolio value | Planned |
+| 2 | Collection CRUD, portfolio value | ✅ Done |
 | 3 | Daily price snapshots, history charts | Planned |
 | 4 | Signal engine, opportunity board | Planned |
 | 5 | Backtesting, alerts | Planned |
@@ -61,6 +61,25 @@ raises the request budget from ~1,000/day to ~20,000 and makes the catalog sync 
 more reliable. Put it in `.env` as `POKEMONTCG_API_KEY`. Without one, the API
 intermittently answers 500 mid-crawl — the sync survives this by skipping and reporting
 the affected pages, and re-running fills the gaps, but it's friction you can avoid.
+
+## How your collection is valued
+
+Each holding is one **acquisition**, not a running total — buying the same card twice at
+different prices makes two rows, which is what keeps cost basis meaningful.
+
+A holding's value is `quantity × Near Mint market price × condition multiplier`, using
+TCGplayer's USD price for that exact printing. Condition multipliers (NM 100%, LP 85%,
+MP 70%, HP 50%, DMG 35%) live in the `card_condition` table — change them with a
+migration, not a code change.
+
+Two deliberate refusals to guess:
+
+- **A card with no listing is "Unpriced", not $0.** It's excluded from the total rather
+  than dragging it down, and the page says how many were left out.
+- **Gain is only measured where you recorded what you paid.** Pack pulls and trades count
+  toward what the collection is worth but not toward profit. Comparing a full market
+  value against a partial cost basis would inflate your gains — so the summary reports
+  the comparable subset explicitly.
 
 ## Where the data comes from
 
