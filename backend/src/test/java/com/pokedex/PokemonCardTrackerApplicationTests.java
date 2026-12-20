@@ -1,10 +1,9 @@
 package com.pokedex;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class PokemonCardTrackerApplicationTests {
+// Uses the shared Testcontainers Postgres, since the context needs a database to start.
+class PokemonCardTrackerApplicationTests extends PostgresTestBase {
 
 	@Test
 	void contextLoads() {

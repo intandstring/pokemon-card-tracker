@@ -37,7 +37,9 @@ class PriceSnapshotServiceTest extends PostgresTestBase {
     @Autowired
     JdbcTemplate jdbc;
 
-    private static final LocalDate DAY = LocalDate.of(2026, 7, 22);
+    // HistoryService reads back a window ending at LocalDate.now(), so a fixed date
+    // falls out of that window once it is more than 30 days old.
+    private static final LocalDate DAY = LocalDate.now();
 
     @BeforeEach
     void seed() {
